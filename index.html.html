@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PadelPro</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --c1:#0a0f1e;--c2:#111827;--c3:#1a2235;--c4:#243049;
+  --acc:#00e5a0;--acc2:#00b87a;--acc3:#ff6b35;
+  --txt:#e8edf5;--txt2:#8a9ab5;--txt3:#5a6a85;
+  --warn:#f59e0b;--danger:#ef4444;--info:#3b82f6;
+  --grad:linear-gradient(135deg,#00e5a0,#00b87a);
+  --border:rgba(255,255,255,0.07);
+  --card:rgba(255,255,255,0.04);
+  --r:10px;--r2:16px;
+}
+body{font-family:'Barlow',sans-serif;background:var(--c1);color:var(--txt);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Barlow Condensed',sans-serif;letter-spacing:.02em}
+
+/* Layout */
+#app{display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--c2);border-bottom:1px solid var(--border);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
+.topbar-brand{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:var(--acc);letter-spacing:.05em;display:flex;align-items:center;gap:8px}
+.topbar-brand span{color:var(--txt);font-weight:400}
+.topbar-nav{display:flex;gap:4px}
+.nav-btn{background:none;border:none;color:var(--txt2);font-family:'Barlow',sans-serif;font-size:13px;font-weight:500;padding:6px 12px;border-radius:6px;cursor:pointer;transition:.2s}
+.nav-btn:hover{background:var(--card);color:var(--txt)}
+.nav-btn.active{background:rgba(0,229,160,.12);color:var(--acc)}
+.topbar-user{display:flex;align-items:center;gap:10px}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;color:var(--c1)}
+.badge-cat{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;letter-spacing:.05em}
+.cat-beginner{background:rgba(59,130,246,.2);color:#60a5fa;border:1px solid rgba(59,130,246,.3)}
+.cat-d{background:rgba(245,158,11,.18);color:#fbbf24;border:1px solid rgba(245,158,11,.3)}
+.cat-c{background:rgba(239,68,68,.18);color:#f87171;border:1px solid rgba(239,68,68,.3)}
+.logout-btn{background:var(--card);border:1px solid var(--border);color:var(--txt2);font-size:12px;padding:5px 10px;border-radius:6px;cursor:pointer}
+.logout-btn:hover{color:var(--txt)}
+
+/* Main content */
+.main{flex:1;padding:1.5rem;max-width:1200px;margin:0 auto;width:100%}
+.page{display:none}.page.active{display:block}
+
+/* Cards */
+.card{background:var(--c2);border:1px solid var(--border);border-radius:var(--r2);padding:1.25rem}
+.card-sm{background:var(--c3);border:1px solid var(--border);border-radius:var(--r);padding:1rem}
+.card-acc{background:linear-gradient(135deg,rgba(0,229,160,.08),rgba(0,184,122,.04));border:1px solid rgba(0,229,160,.2);border-radius:var(--r2);padding:1.25rem}
+
+/* Grid */
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}
+
+/* Stats */
+.stat-label{font-size:12px;color:var(--txt3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.stat-val{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:700;color:var(--txt);line-height:1}
+.stat-sub{font-size:12px;color:var(--txt2);margin-top:4px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:8px;cursor:pointer;font-family:'Barlow',sans-serif;font-weight:600;transition:.2s;white-space:nowrap}
+.btn-primary{background:var(--grad);color:var(--c1);padding:8px 16px;font-size:13px}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--txt2);padding:8px 16px;font-size:13px}
+.btn-outline:hover{background:var(--card);color:var(--txt);border-color:rgba(255,255,255,.15)}
+.btn-danger{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:#f87171;padding:7px 14px;font-size:13px}
+.btn-danger:hover{background:rgba(239,68,68,.25)}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-xs{padding:3px 9px;font-size:11px;border-radius:6px}
+.btn-warn{background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.3);color:#fbbf24;padding:7px 14px;font-size:13px}
+.btn-warn:hover{background:rgba(245,158,11,.25)}
+.btn-info{background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.3);color:#60a5fa;padding:7px 14px;font-size:13px}
+.btn-info:hover{background:rgba(59,130,246,.25)}
+
+/* Forms */
+.form-group{margin-bottom:1rem}
+.form-label{display:block;font-size:13px;font-weight:500;color:var(--txt2);margin-bottom:6px}
+.form-input,.form-select{width:100%;background:var(--c3);border:1px solid var(--border);color:var(--txt);font-family:'Barlow',sans-serif;font-size:14px;padding:9px 12px;border-radius:8px;outline:none;transition:.2s}
+.form-input:focus,.form-select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(0,229,160,.1)}
+.form-input::placeholder{color:var(--txt3)}
+.form-select option{background:var(--c2)}
+.form-error{color:#f87171;font-size:12px;margin-top:4px}
+
+/* Table */
+.table-wrap{overflow-x:auto;border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{text-align:left;padding:10px 14px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border)}
+tbody tr{border-bottom:1px solid rgba(255,255,255,.04);transition:.15s}
+tbody tr:hover{background:var(--card)}
+tbody td{padding:12px 14px;color:var(--txt)}
+
+/* Auth screen */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--c1);padding:1rem}
+.auth-card{background:var(--c2);border:1px solid var(--border);border-radius:20px;padding:2rem;width:100%;max-width:400px}
+.auth-logo{text-align:center;margin-bottom:1.5rem}
+.auth-logo h1{font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:800;color:var(--acc);letter-spacing:.06em}
+.auth-logo p{font-size:14px;color:var(--txt2);margin-top:4px}
+.auth-tabs{display:flex;gap:0;margin-bottom:1.5rem;background:var(--c3);border-radius:8px;padding:3px}
+.auth-tab{flex:1;border:none;background:none;color:var(--txt2);font-family:'Barlow',sans-serif;font-weight:500;font-size:14px;padding:8px;border-radius:6px;cursor:pointer;transition:.2s}
+.auth-tab.active{background:var(--c2);color:var(--txt)}
+
+/* Rank medal */
+.rank-1{color:#ffd700;font-weight:700}
+.rank-2{color:#c0c0c0;font-weight:700}
+.rank-3{color:#cd7f32;font-weight:700}
+
+/* Toast */
+#toast{position:fixed;top:70px;right:1rem;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast-item{background:var(--c2);border:1px solid var(--border);border-radius:10px;padding:10px 16px;font-size:13px;font-weight:500;color:var(--txt);box-shadow:0 8px 32px rgba(0,0,0,.4);animation:slideIn .3s ease;max-width:280px}
+.toast-item.success{border-color:rgba(0,229,160,.4);color:var(--acc)}
+.toast-item.error{border-color:rgba(239,68,68,.4);color:#f87171}
+.toast-item.info{border-color:rgba(59,130,246,.4);color:#60a5fa}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* Bracket */
+.bracket{display:flex;gap:0;overflow-x:auto;padding:1rem 0}
+.bracket-round{display:flex;flex-direction:column;gap:0;min-width:200px}
+.bracket-round-title{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.08em;text-align:center;padding:0 1rem 1rem}
+.bracket-matches{display:flex;flex-direction:column;justify-content:space-around;flex:1}
+.bracket-match{margin:.5rem 1rem;position:relative}
+.bracket-match::after{content:'';position:absolute;right:-16px;top:50%;width:16px;height:1px;background:var(--border)}
+.match-card{background:var(--c3);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.match-player{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;font-size:13px;font-weight:500;transition:.2s}
+.match-player:first-child{border-bottom:1px solid var(--border)}
+.match-player.winner{background:rgba(0,229,160,.08);color:var(--acc)}
+.match-player.loser{color:var(--txt3)}
+.match-player.tbd{color:var(--txt3);font-style:italic}
+.match-score{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px}
+
+/* Section headers */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.sec-title{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:700;color:var(--txt)}
+.sec-title span{color:var(--acc)}
+
+/* Divider */
+.divider{height:1px;background:var(--border);margin:1.25rem 0}
+
+/* Points bar */
+.pts-bar-wrap{background:var(--c3);border-radius:20px;height:8px;overflow:hidden;margin-top:6px}
+.pts-bar{height:100%;border-radius:20px;background:var(--grad);transition:width .6s ease}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem}
+.modal{background:var(--c2);border:1px solid var(--border);border-radius:20px;padding:1.75rem;width:100%;max-width:480px;max-height:90vh;overflow-y:auto}
+.modal h3{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;margin-bottom:1.25rem;color:var(--txt)}
+
+/* Pill */
+.pill{display:inline-flex;align-items:center;gap:4px;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;letter-spacing:.06em;text-transform:uppercase}
+.pill-round{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600}
+.round-qf{background:rgba(59,130,246,.15);color:#60a5fa;border:1px solid rgba(59,130,246,.25)}
+.round-sf{background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.25)}
+.round-f{background:rgba(0,229,160,.12);color:var(--acc);border:1px solid rgba(0,229,160,.2)}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:3px}
+
+/* Dashboard hero */
+.dash-hero{background:linear-gradient(135deg,rgba(0,229,160,.06),rgba(0,184,122,.02));border:1px solid rgba(0,229,160,.12);border-radius:var(--r2);padding:1.5rem;margin-bottom:1.5rem;position:relative;overflow:hidden}
+.dash-hero::before{content:'PADEL';position:absolute;right:-10px;top:-10px;font-family:'Barlow Condensed',sans-serif;font-size:100px;font-weight:800;color:rgba(0,229,160,.04);line-height:1;pointer-events:none}
+
+/* Progress to next cat */
+.progress-section{margin-top:1rem}
+.progress-row{display:flex;justify-content:space-between;font-size:12px;color:var(--txt2);margin-bottom:4px}
+
+/* Tab bar */
+.tabs{display:flex;gap:0;background:var(--c3);border-radius:8px;padding:3px;margin-bottom:1.25rem}
+.tab{flex:1;border:none;background:none;color:var(--txt3);font-family:'Barlow',sans-serif;font-weight:500;font-size:13px;padding:7px 10px;border-radius:6px;cursor:pointer;transition:.2s;white-space:nowrap}
+.tab:hover{color:var(--txt2)}
+.tab.active{background:var(--c2);color:var(--txt)}
+
+/* Admin panel items */
+.admin-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--c3);border:1px solid var(--border);border-radius:var(--r);margin-bottom:8px;transition:.15s}
+.admin-item:hover{border-color:rgba(255,255,255,.12)}
+
+/* Empty state */
+.empty{text-align:center;padding:3rem 1rem;color:var(--txt3)}
+.empty-icon{font-size:40px;margin-bottom:.75rem;opacity:.5}
+.empty p{font-size:15px}
+
+/* Responsive */
+@media(max-width:768px){
+  .grid-4,.grid-3{grid-template-columns:repeat(2,1fr)}
+  .grid-2{grid-template-columns:1fr}
+  .topbar-nav{display:none}
+  .main{padding:1rem}
+}
+@media(max-width:480px){
+  .grid-4,.grid-3,.grid-2{grid-template-columns:1fr}
+}
+
+.point-history-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.chart-bar-wrap{display:flex;align-items:flex-end;gap:4px;height:80px;margin-top:.75rem}
+.chart-bar{flex:1;border-radius:4px 4px 0 0;background:linear-gradient(to top,var(--acc2),var(--acc));min-width:20px;transition:height .6s ease;position:relative;cursor:pointer}
+.chart-bar:hover::after{content:attr(data-val);position:absolute;top:-22px;left:50%;transform:translateX(-50%);background:var(--c2);border:1px solid var(--border);color:var(--txt);font-size:10px;padding:2px 5px;border-radius:4px;white-space:nowrap}
+.chart-label{font-size:9px;color:var(--txt3);text-align:center;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div id="app"></div>
+
+<script>
+const DB = {
+  players: [
+    {id:1,name:'Carlos Ruiz',email:'carlos@padel.com',password:'123',points:1450,role:'player'},
+    {id:2,name:'Sofia Martin',email:'sofia@padel.com',password:'123',points:820,role:'player'},
+    {id:3,name:'Ahmed Hassan',email:'ahmed@padel.com',password:'123',points:380,role:'player'},
+    {id:4,name:'Lena Müller',email:'lena@padel.com',password:'123',points:1100,role:'player'},
+    {id:5,name:'Marco Ferrari',email:'marco@padel.com',password:'123',points:650,role:'player'},
+    {id:6,name:'Yasmin Torres',email:'yasmin@padel.com',password:'123',points:210,role:'player'},
+    {id:7,name:'Jake Wilson',email:'jake@padel.com',password:'123',points:1580,role:'player'},
+    {id:8,name:'Priya Singh',email:'priya@padel.com',password:'123',points:490,role:'player'},
+    {id:9,name:'Admin User',email:'admin@padel.com',password:'admin',points:0,role:'admin'},
+  ],
+  tournaments: [
+    {id:1,name:'Spring Open',category:'Beginner',date:'2026-03-15',status:'completed'},
+    {id:2,name:'City Championship',category:'D',date:'2026-04-01',status:'active'},
+    {id:3,name:'Elite Masters',category:'C',date:'2026-05-10',status:'upcoming'},
+    {id:4,name:'Summer Slam',category:'Beginner',date:'2026-06-20',status:'upcoming'},
+  ],
+  registrations: [
+    {id:1,player_id:3,tournament_id:1},{id:2,player_id:6,tournament_id:1},
+    {id:3,player_id:8,tournament_id:1},{id:4,player_id:9,tournament_id:1},
+    {id:5,player_id:2,tournament_id:2},{id:6,player_id:4,tournament_id:2},
+    {id:7,player_id:5,tournament_id:2},{id:8,player_id:7,tournament_id:2},
+    {id:9,player_id:1,tournament_id:3},{id:10,player_id:7,tournament_id:3},
+  ],
+  matches: [
+    {id:1,tournament_id:1,player1_id:3,player2_id:6,winner_id:3,round:'quarter'},
+    {id:2,tournament_id:1,player1_id:8,player2_id:9,winner_id:8,round:'quarter'},
+    {id:3,tournament_id:1,player1_id:3,player2_id:8,winner_id:3,round:'final'},
+    {id:4,tournament_id:2,player1_id:2,player2_id:5,winner_id:2,round:'quarter'},
+    {id:5,tournament_id:2,player1_id:4,player2_id:7,winner_id:4,round:'quarter'},
+  ],
+  pointsHistory: [
+    {id:1,player_id:3,points:120,reason:'Quarter-final — Spring Open',date:'2026-03-15',tournament_id:1},
+    {id:2,player_id:3,points:300,reason:'Winner — Spring Open',date:'2026-03-15',tournament_id:1},
+    {id:3,player_id:8,points:200,reason:'Finalist — Spring Open',date:'2026-03-15',tournament_id:1},
+    {id:4,player_id:6,points:60,reason:'Quarter-final — Spring Open',date:'2026-03-15',tournament_id:1},
+  ],
+  nextId:{players:10,tournaments:5,matches:6,registrations:11,pointsHistory:5}
+};
+
+let currentUser = null;
+
+const POINTS = {
+  Beginner:{winner:300,finalist:200,semi:120,quarter:60},
+  D:{winner:600,finalist:400,semi:240,quarter:120},
+  C:{winner:1000,finalist:600,semi:360,quarter:180}
+};
+const CAT_THRESHOLDS = [{name:'Beginner',min:0,max:499},{name:'D',min:500,max:1199},{name:'C',min:1200,max:Infinity}];
+
+function getCategory(points){
+  if(points>=1200)return'C';
+  if(points>=500)return'D';
+  return'Beginner';
+}
+function getCatClass(cat){
+  if(cat==='C')return'cat-c';
+  if(cat==='D')return'cat-d';
+  return'cat-beginner';
+}
+function initials(name){return name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2)}
+function toast(msg,type='info'){
+  const el=document.createElement('div');
+  el.className=`toast-item ${type}`;el.textContent=msg;
+  document.getElementById('toast').appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .3s';setTimeout(()=>el.remove(),300)},3000);
+}
+function genId(type){return DB.nextId[type]++}
+
+function canRegister(player,tournament){
+  const pCat=getCategory(player.points);
+  const tCat=tournament.category;
+  const order=['Beginner','D','C'];
+  const pi=order.indexOf(pCat);const ti=order.indexOf(tCat);
+  if(pi>ti)return{ok:false,reason:`${pCat} players cannot join ${tCat} tournaments`};
+  return{ok:true};
+}
+
+function isRegistered(playerId,tournamentId){
+  return DB.registrations.some(r=>r.player_id===playerId&&r.tournament_id===tournamentId);
+}
+
+function getPlayerName(id){
+  const p=DB.players.find(p=>p.id===id);
+  return p?p.name:'TBD';
+}
+
+function renderApp(){
+  if(!currentUser){renderAuth();return;}
+  const role=currentUser.role;
+  document.getElementById('app').innerHTML=`
+  <div class="topbar">
+    <div class="topbar-brand">⚡ <span>PADEL</span>PRO</div>
+    <nav class="topbar-nav">
+      <button class="nav-btn active" data-page="dashboard">Dashboard</button>
+      <button class="nav-btn" data-page="tournaments">Tournaments</button>
+      <button class="nav-btn" data-page="leaderboard">Leaderboard</button>
+      ${role==='admin'?'<button class="nav-btn" data-page="admin">Admin</button>':''}
+      <button class="nav-btn" data-page="profile">My Profile</button>
+    </nav>
+    <div class="topbar-user">
+      <div class="avatar">${initials(currentUser.name)}</div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">
+        <span style="font-size:13px;font-weight:600">${currentUser.name}</span>
+        ${role!=='admin'?`<span class="badge-cat ${getCatClass(getCategory(currentUser.points))}">${getCategory(currentUser.points)}</span>`:'<span style="font-size:11px;color:var(--acc)">ADMIN</span>'}
+      </div>
+      <button class="logout-btn" id="logoutBtn">Logout</button>
+    </div>
+  </div>
+  <div class="main">
+    <div class="page active" id="page-dashboard"></div>
+    <div class="page" id="page-tournaments"></div>
+    <div class="page" id="page-leaderboard"></div>
+    <div class="page" id="page-admin"></div>
+    <div class="page" id="page-profile"></div>
+  </div>
+  <div id="modal-root"></div>`;
+
+  document.getElementById('logoutBtn').onclick=()=>{currentUser=null;renderApp()};
+  document.querySelectorAll('.nav-btn[data-page]').forEach(btn=>{
+    btn.onclick=()=>{
+      document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+      const page=document.getElementById('page-'+btn.dataset.page);
+      if(page){
+        page.classList.add('active');
+        if(btn.dataset.page==='dashboard')renderDashboard();
+        else if(btn.dataset.page==='tournaments')renderTournaments();
+        else if(btn.dataset.page==='leaderboard')renderLeaderboard();
+        else if(btn.dataset.page==='admin')renderAdmin();
+        else if(btn.dataset.page==='profile')renderProfile();
+      }
+    };
+  });
+  renderDashboard();
+}
+
+function renderAuth(){
+  document.getElementById('app').innerHTML=`
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <h1>⚡ PADELPRO</h1>
+        <p>Tournament Management Platform</p>
+      </div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="loginTab">Login</button>
+        <button class="auth-tab" id="registerTab">Register</button>
+      </div>
+      <div id="loginForm">
+        <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="loginEmail" placeholder="your@email.com" value="admin@padel.com"/></div>
+        <div class="form-group"><label class="form-label">Password</label><input class="form-input" id="loginPass" type="password" value="admin"/></div>
+        <div id="loginErr" class="form-error"></div>
+        <button class="btn btn-primary" style="width:100%;margin-top:.5rem" id="loginBtn">Sign In</button>
+        <div style="margin-top:1rem;padding:10px;background:var(--c3);border-radius:8px;font-size:12px;color:var(--txt2)">
+          <div style="font-weight:600;margin-bottom:4px;color:var(--txt)">Demo accounts:</div>
+          <div>Admin: admin@padel.com / admin</div>
+          <div>Player C: carlos@padel.com / 123</div>
+          <div>Player D: sofia@padel.com / 123</div>
+          <div>Beginner: ahmed@padel.com / 123</div>
+        </div>
+      </div>
+      <div id="registerForm" style="display:none">
+        <div class="form-group"><label class="form-label">Name</label><input class="form-input" id="regName" placeholder="Your full name"/></div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="regEmail" placeholder="your@email.com"/></div>
+        <div class="form-group"><label class="form-label">Password</label><input class="form-input" id="regPass" type="password" placeholder="Min 3 characters"/></div>
+        <div id="regErr" class="form-error"></div>
+        <button class="btn btn-primary" style="width:100%;margin-top:.5rem" id="regBtn">Create Account</button>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById('loginTab').onclick=()=>{
+    document.getElementById('loginTab').classList.add('active');document.getElementById('registerTab').classList.remove('active');
+    document.getElementById('loginForm').style.display='';document.getElementById('registerForm').style.display='none';
+  };
+  document.getElementById('registerTab').onclick=()=>{
+    document.getElementById('registerTab').classList.add('active');document.getElementById('loginTab').classList.remove('active');
+    document.getElementById('registerForm').style.display='';document.getElementById('loginForm').style.display='none';
+  };
+  document.getElementById('loginBtn').onclick=()=>{
+    const email=document.getElementById('loginEmail').value.trim().toLowerCase();
+    const pass=document.getElementById('loginPass').value;
+    const user=DB.players.find(p=>p.email.toLowerCase()===email&&p.password===pass);
+    if(!user){document.getElementById('loginErr').textContent='Invalid email or password';return;}
+    currentUser=user;renderApp();
+  };
+  document.getElementById('regBtn').onclick=()=>{
+    const name=document.getElementById('regName').value.trim();
+    const email=document.getElementById('regEmail').value.trim().toLowerCase();
+    const pass=document.getElementById('regPass').value;
+    if(!name||!email||!pass){document.getElementById('regErr').textContent='All fields required';return;}
+    if(DB.players.find(p=>p.email.toLowerCase()===email)){document.getElementById('regErr').textContent='Email already registered';return;}
+    const newPlayer={id:genId('players'),name,email,password:pass,points:0,role:'player'};
+    DB.players.push(newPlayer);currentUser=newPlayer;renderApp();toast('Welcome to PadelPro!','success');
+  };
+}
+
+function renderDashboard(){
+  const p=currentUser;
+  if(p.role==='admin'){renderAdminDashboard();return;}
+  const cat=getCategory(p.points);
+  const history=DB.pointsHistory.filter(h=>h.player_id===p.id).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const myTournaments=DB.registrations.filter(r=>r.player_id===p.id).map(r=>DB.tournaments.find(t=>t.id===r.tournament_id)).filter(Boolean);
+  const myMatches=DB.matches.filter(m=>m.player1_id===p.id||m.player2_id===p.id);
+  const wins=myMatches.filter(m=>m.winner_id===p.id).length;
+
+  let nextCat='',ptsNeeded=0,ptsToNext=0,pct=100;
+  if(cat==='Beginner'){nextCat='D';ptsNeeded=500;ptsToNext=500-p.points;pct=Math.min(100,(p.points/500)*100);}
+  else if(cat==='D'){nextCat='C';ptsNeeded=1200;ptsToNext=1200-p.points;pct=Math.min(100,((p.points-500)/700)*100);}
+
+  const maxPts=history.length?Math.max(...history.map(h=>h.points)):1;
+  const bars=history.slice(0,8).reverse().map(h=>{
+    const pct2=Math.round((h.points/maxPts)*100);
+    const name=DB.tournaments.find(t=>t.id===h.tournament_id)?.name||'';
+    return`<div style="flex:1;display:flex;flex-direction:column;align-items:center">
+      <div class="chart-bar" style="height:${Math.max(8,pct2*0.7)}px" data-val="+${h.points}"></div>
+      <div class="chart-label">${name.split(' ')[0]}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('page-dashboard').innerHTML=`
+  <div class="dash-hero">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+      <div>
+        <div style="font-size:13px;color:var(--txt2);margin-bottom:4px">Welcome back,</div>
+        <h2 style="font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:800;line-height:1">${p.name}</h2>
+        <span class="badge-cat ${getCatClass(cat)}" style="margin-top:8px;display:inline-block">${cat} PLAYER</span>
+      </div>
+      <div style="text-align:right">
+        <div class="stat-label">Total Points</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:52px;font-weight:800;color:var(--acc);line-height:1">${p.points.toLocaleString()}</div>
+      </div>
+    </div>
+    ${cat!=='C'?`<div class="progress-section">
+      <div class="progress-row"><span>Progress to <strong>${nextCat}</strong></span><span>${p.points} / ${ptsNeeded} pts (${Math.round(pct)}%)</span></div>
+      <div class="pts-bar-wrap"><div class="pts-bar" style="width:${pct}%"></div></div>
+      <div style="font-size:11px;color:var(--txt3);margin-top:4px">${ptsToNext} points needed</div>
+    </div>`:'<div style="margin-top:1rem;font-size:13px;color:var(--acc)">🏆 You have reached the highest category!</div>'}
+  </div>
+
+  <div class="grid-4" style="margin-bottom:1.5rem">
+    <div class="card-sm"><div class="stat-label">Points</div><div class="stat-val">${p.points.toLocaleString()}</div></div>
+    <div class="card-sm"><div class="stat-label">Tournaments</div><div class="stat-val">${myTournaments.length}</div></div>
+    <div class="card-sm"><div class="stat-label">Matches Won</div><div class="stat-val">${wins}</div></div>
+    <div class="card-sm"><div class="stat-label">Win Rate</div><div class="stat-val">${myMatches.length?Math.round((wins/myMatches.length)*100):0}%</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="sec-hdr"><h3 class="sec-title">Points <span>History</span></h3></div>
+      ${history.length?`<div class="chart-bar-wrap">${bars}</div>
+      ${history.slice(0,5).map(h=>`<div class="point-history-item">
+        <div><div style="font-weight:500;font-size:13px">${h.reason}</div><div style="font-size:11px;color:var(--txt3)">${h.date}</div></div>
+        <span style="color:var(--acc);font-weight:700;font-size:15px">+${h.points}</span>
+      </div>`).join('')}`:`<div class="empty"><div class="empty-icon">📊</div><p>No points earned yet</p></div>`}
+    </div>
+    <div class="card">
+      <div class="sec-hdr"><h3 class="sec-title">My <span>Tournaments</span></h3>
+        <button class="btn btn-outline btn-sm" onclick="navTo('tournaments')">Browse →</button>
+      </div>
+      ${myTournaments.length?myTournaments.map(t=>`<div class="admin-item">
+        <div>
+          <div style="font-weight:600;font-size:14px">${t.name}</div>
+          <div style="font-size:11px;color:var(--txt3);margin-top:2px">${t.date} · <span class="badge-cat ${getCatClass(t.category)}" style="font-size:10px">${t.category}</span></div>
+        </div>
+        <span class="pill" style="${t.status==='active'?'background:rgba(0,229,160,.12);color:var(--acc);border:1px solid rgba(0,229,160,.2)':t.status==='completed'?'background:var(--card);color:var(--txt3);border:1px solid var(--border)':'background:rgba(59,130,246,.12);color:#60a5fa;border:1px solid rgba(59,130,246,.2)'}">${t.status}</span>
+      </div>`).join(''):`<div class="empty"><div class="empty-icon">🎾</div><p>Not registered in any tournament</p></div>`}
+    </div>
+  </div>`;
+}
+
+function renderAdminDashboard(){
+  const totalPts=DB.pointsHistory.reduce((s,h)=>s+h.points,0);
+  document.getElementById('page-dashboard').innerHTML=`
+  <div class="sec-hdr"><h2 class="sec-title">Admin <span>Dashboard</span></h2></div>
+  <div class="grid-4" style="margin-bottom:1.5rem">
+    <div class="card-sm"><div class="stat-label">Players</div><div class="stat-val">${DB.players.filter(p=>p.role!=='admin').length}</div></div>
+    <div class="card-sm"><div class="stat-label">Tournaments</div><div class="stat-val">${DB.tournaments.length}</div></div>
+    <div class="card-sm"><div class="stat-label">Matches</div><div class="stat-val">${DB.matches.length}</div></div>
+    <div class="card-sm"><div class="stat-label">Points Awarded</div><div class="stat-val">${totalPts.toLocaleString()}</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="sec-hdr"><h3 class="sec-title">Category <span>Breakdown</span></h3></div>
+      ${['Beginner','D','C'].map(cat=>{
+        const cnt=DB.players.filter(p=>p.role!=='admin'&&getCategory(p.points)===cat).length;
+        const pct=Math.round((cnt/DB.players.filter(p=>p.role!=='admin').length)*100)||0;
+        return`<div style="margin-bottom:.75rem">
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+            <span class="badge-cat ${getCatClass(cat)}">${cat}</span><span style="color:var(--txt2)">${cnt} players (${pct}%)</span>
+          </div>
+          <div class="pts-bar-wrap"><div class="pts-bar" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="card">
+      <div class="sec-hdr"><h3 class="sec-title">Recent <span>Activity</span></h3></div>
+      ${DB.pointsHistory.slice(-5).reverse().map(h=>{
+        const player=DB.players.find(p=>p.id===h.player_id);
+        return`<div class="point-history-item">
+          <div><div style="font-weight:500;font-size:13px">${player?.name||'?'}</div><div style="font-size:11px;color:var(--txt3)">${h.reason}</div></div>
+          <span style="color:var(--acc);font-weight:700">+${h.points}</span>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+function navTo(page){
+  document.querySelectorAll('.nav-btn').forEach(b=>{
+    b.classList.toggle('active',b.dataset.page===page);
+  });
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page)?.classList.add('active');
+  if(page==='dashboard')renderDashboard();
+  else if(page==='tournaments')renderTournaments();
+  else if(page==='leaderboard')renderLeaderboard();
+  else if(page==='profile')renderProfile();
+}
+
+function renderTournaments(){
+  const el=document.getElementById('page-tournaments');
+  const all=DB.tournaments;
+  el.innerHTML=`
+  <div class="sec-hdr">
+    <h2 class="sec-title">Tournaments</h2>
+    ${currentUser.role==='admin'?'<button class="btn btn-primary" id="newTournBtn">+ New Tournament</button>':''}
+  </div>
+  <div class="tabs" id="tournTabs">
+    <button class="tab active" data-status="all">All</button>
+    <button class="tab" data-status="upcoming">Upcoming</button>
+    <button class="tab" data-status="active">Active</button>
+    <button class="tab" data-status="completed">Completed</button>
+  </div>
+  <div id="tournList"></div>`;
+
+  if(currentUser.role==='admin'){
+    document.getElementById('newTournBtn').onclick=()=>showNewTournamentModal();
+  }
+  document.querySelectorAll('#tournTabs .tab').forEach(tab=>{
+    tab.onclick=()=>{
+      document.querySelectorAll('#tournTabs .tab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      renderTournamentList(tab.dataset.status);
+    };
+  });
+  renderTournamentList('all');
+}
+
+function renderTournamentList(filter){
+  const list=filter==='all'?DB.tournaments:DB.tournaments.filter(t=>t.status===filter);
+  const el=document.getElementById('tournList');
+  if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">🏆</div><p>No tournaments found</p></div>';return;}
+  el.innerHTML=`<div class="grid-auto">${list.map(t=>{
+    const regs=DB.registrations.filter(r=>r.tournament_id===t.id);
+    const isReg=isRegistered(currentUser.id,t.id);
+    const canReg=currentUser.role!=='admin'&&t.status==='upcoming'&&!isReg;
+    const check=canReg?canRegister(currentUser,t):{ok:true};
+    return`<div class="card" style="cursor:pointer" onclick="showTournamentDetail(${t.id})">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem">
+        <span class="badge-cat ${getCatClass(t.category)}">${t.category}</span>
+        <span style="font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600;${t.status==='active'?'background:rgba(0,229,160,.12);color:var(--acc);border:1px solid rgba(0,229,160,.2)':t.status==='completed'?'background:var(--card);color:var(--txt3);border:1px solid var(--border)':'background:rgba(59,130,246,.12);color:#60a5fa;border:1px solid rgba(59,130,246,.2)'}">${t.status}</span>
+      </div>
+      <h3 style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;margin-bottom:.5rem">${t.name}</h3>
+      <div style="font-size:13px;color:var(--txt2);margin-bottom:.75rem">📅 ${t.date}</div>
+      <div style="font-size:13px;color:var(--txt2);margin-bottom:1rem">👥 ${regs.length} registered</div>
+      ${isReg?`<span class="btn btn-outline btn-sm" style="pointer-events:none;color:var(--acc);border-color:rgba(0,229,160,.3)">✓ Registered</span>`:canReg?`<button class="btn ${check.ok?'btn-primary':'btn-danger'} btn-sm" onclick="event.stopPropagation();${check.ok?`registerTournament(${t.id})`:`toast('${check.reason}','error')`}">${check.ok?'Register':'Ineligible'}</button>`:''}
+    </div>`;
+  }).join('')}`;
+}
+
+function registerTournament(tid){
+  const t=DB.tournaments.find(t=>t.id===tid);
+  const check=canRegister(currentUser,t);
+  if(!check.ok){toast(check.reason,'error');return;}
+  DB.registrations.push({id:genId('registrations'),player_id:currentUser.id,tournament_id:tid});
+  toast(`Registered for ${t.name}!`,'success');
+  renderTournamentList(document.querySelector('#tournTabs .tab.active')?.dataset.status||'all');
+}
+
+function showTournamentDetail(tid){
+  const t=DB.tournaments.find(t=>t.id===tid);
+  const regs=DB.registrations.filter(r=>r.tournament_id===tid);
+  const players=regs.map(r=>DB.players.find(p=>p.id===r.player_id)).filter(Boolean);
+  const matches=DB.matches.filter(m=>m.tournament_id===tid);
+  const rounds=['quarter','semi','final'];
+  const isAdmin=currentUser.role==='admin';
+
+  const matchesHTML=rounds.map(round=>{
+    const roundMatches=matches.filter(m=>m.round===round);
+    if(!roundMatches.length&&round!=='quarter')return'';
+    const label=round==='quarter'?'Quarter-finals':round==='semi'?'Semi-finals':'Final';
+    const cls=round==='quarter'?'round-qf':round==='semi'?'round-sf':'round-f';
+    return`<div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:var(--txt2);margin-bottom:.75rem">${label}</div>
+      ${roundMatches.length?roundMatches.map(m=>`<div class="match-card" style="margin-bottom:.5rem">
+        <div class="match-player ${m.winner_id===m.player1_id?'winner':m.winner_id?'loser':''}">${getPlayerName(m.player1_id)}<span class="match-score">${m.winner_id===m.player1_id?'W':'${m.winner_id?\"L\":\"\"}'}</span></div>
+        <div class="match-player ${m.winner_id===m.player2_id?'winner':m.winner_id?'loser':''}">${getPlayerName(m.player2_id)}<span class="match-score">${m.winner_id===m.player2_id?'W':''}</span></div>
+      </div>`).join(''):round==='quarter'?`<div style="font-size:13px;color:var(--txt3);font-style:italic">No matches yet</div>`:''}
+    </div>`;
+  }).join('<div class="divider"></div>');
+
+  const ptsTable=POINTS[t.category];
+  const overlay=document.createElement('div');
+  overlay.className='modal-overlay';
+  overlay.innerHTML=`<div class="modal" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.25rem">
+      <div>
+        <h3 style="margin-bottom:4px">${t.name}</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="badge-cat ${getCatClass(t.category)}">${t.category}</span>
+          <span style="font-size:12px;color:var(--txt2)">${t.date}</span>
+        </div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="this.closest('.modal-overlay').remove()">✕</button>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:1rem">
+      <div class="card-sm"><div class="stat-label">Players</div><div class="stat-val">${players.length}</div></div>
+      <div class="card-sm"><div class="stat-label">Matches</div><div class="stat-val">${matches.length}</div></div>
+    </div>
+
+    <div style="margin-bottom:1rem">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;margin-bottom:.5rem;color:var(--txt2)">Prize Points</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        ${Object.entries({Winner:ptsTable.winner,Finalist:ptsTable.finalist,'Semi-final':ptsTable.semi,'Quarter-final':ptsTable.quarter}).map(([k,v])=>`
+        <div style="background:var(--c3);border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;font-size:13px">
+          <span style="color:var(--txt2)">${k}</span><span style="color:var(--acc);font-weight:700">+${v}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <div style="margin-bottom:1rem">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;margin-bottom:.5rem;color:var(--txt2)">Registered Players</div>
+      ${players.length?players.map(p=>`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
+        <div class="avatar" style="width:28px;height:28px;font-size:11px">${initials(p.name)}</div>
+        <span style="font-size:13px;font-weight:500">${p.name}</span>
+        <span class="badge-cat ${getCatClass(getCategory(p.points))}" style="margin-left:auto">${getCategory(p.points)}</span>
+        <span style="font-size:12px;color:var(--acc)">${p.points} pts</span>
+      </div>`).join(''):`<div style="font-size:13px;color:var(--txt3)">No players registered</div>`}
+    </div>
+
+    <div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;margin-bottom:.5rem;color:var(--txt2)">Bracket / Results</div>
+      ${matchesHTML||'<div style="font-size:13px;color:var(--txt3)">No matches recorded</div>'}
+    </div>
+
+    ${isAdmin&&t.status!=='completed'?`<div class="divider"></div>
+    <button class="btn btn-primary" style="width:100%;margin-bottom:.5rem" onclick="this.closest('.modal-overlay').remove();showAddMatchModal(${tid})">+ Add Match Result</button>
+    ${t.status==='upcoming'?`<button class="btn btn-warn" style="width:100%" onclick="setTournamentStatus(${tid},'active');this.closest('.modal-overlay').remove()">Start Tournament</button>`:''}
+    ${t.status==='active'?`<button class="btn btn-outline" style="width:100%" onclick="completeTournament(${tid});this.closest('.modal-overlay').remove()">Complete & Award Points</button>`:''}
+    `:''}
+  </div>`;
+  overlay.onclick=()=>overlay.remove();
+  document.body.appendChild(overlay);
+}
+
+function setTournamentStatus(tid,status){
+  const t=DB.tournaments.find(t=>t.id===tid);
+  t.status=status;
+  toast(`Tournament status updated to ${status}`,'success');
+  renderTournaments();
+}
+
+function completeTournament(tid){
+  const t=DB.tournaments.find(t=>t.id===tid);
+  const matches=DB.matches.filter(m=>m.tournament_id===tid);
+  const pts=POINTS[t.category];
+  const awarded=new Set();
+
+  matches.forEach(m=>{
+    if(!m.winner_id)return;
+    const loser=m.winner_id===m.player1_id?m.player2_id:m.player1_id;
+    let winnerPts=0,loserPts=0;
+    if(m.round==='final'){winnerPts=pts.winner;loserPts=pts.finalist;}
+    else if(m.round==='semi'){winnerPts=pts.semi;loserPts=pts.quarter;}
+    else if(m.round==='quarter'){winnerPts=pts.quarter;loserPts=0;}
+
+    if(winnerPts&&!awarded.has(`w${m.winner_id}`)){
+      awardPoints(m.winner_id,winnerPts,`${m.round==='final'?'Winner':m.round==='semi'?'Semi-final':'Quarter-final'} — ${t.name}`,tid);
+      awarded.add(`w${m.winner_id}`);
+    }
+    if(loserPts&&!awarded.has(`l${loser}`)){
+      awardPoints(loser,loserPts,`${m.round==='final'?'Finalist':m.round==='semi'?'Semi-final':'Quarter-final'} — ${t.name}`,tid);
+      awarded.add(`l${loser}`);
+    }
+  });
+
+  t.status='completed';
+  const prevCats={};
+  DB.players.forEach(p=>{if(p.role!=='admin')prevCats[p.id]=getCategory(p.points)});
+  DB.players.forEach(p=>{
+    if(p.role==='admin')return;
+    const newCat=getCategory(p.points);
+    if(prevCats[p.id]!==newCat)toast(`${p.name} promoted to ${newCat}!`,'info');
+  });
+  if(currentUser.role!=='admin'){
+    const prev=prevCats[currentUser.id];
+    currentUser.points=DB.players.find(p=>p.id===currentUser.id).points;
+    if(prev!==getCategory(currentUser.points))toast(`Congratulations! You've been promoted to ${getCategory(currentUser.points)}!`,'success');
+  }
+  toast('Tournament completed! Points awarded.','success');
+  renderTournaments();
+}
+
+function awardPoints(playerId,pts,reason,tid){
+  const player=DB.players.find(p=>p.id===playerId);
+  if(!player)return;
+  player.points+=pts;
+  DB.pointsHistory.push({id:genId('pointsHistory'),player_id:playerId,points:pts,reason,date:new Date().toISOString().split('T')[0],tournament_id:tid});
+  if(currentUser.id===playerId)currentUser.points=player.points;
+}
+
+function showAddMatchModal(tid){
+  const t=DB.tournaments.find(t=>t.id===tid);
+  const regs=DB.registrations.filter(r=>r.tournament_id===tid);
+  const players=regs.map(r=>DB.players.find(p=>p.id===r.player_id)).filter(Boolean);
+  const overlay=document.createElement('div');
+  overlay.className='modal-overlay';
+  overlay.innerHTML=`<div class="modal" onclick="event.stopPropagation()">
+    <h3>Add Match Result</h3>
+    <div class="form-group"><label class="form-label">Round</label>
+    <select class="form-select" id="matchRound"><option value="quarter">Quarter-final</option><option value="semi">Semi-final</option><option value="final">Final</option></select></div>
+    <div class="form-group"><label class="form-label">Player 1</label>
+    <select class="form-select" id="matchP1">${players.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}</select></div>
+    <div class="form-group"><label class="form-label">Player 2</label>
+    <select class="form-select" id="matchP2">${players.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}</select></div>
+    <div class="form-group"><label class="form-label">Winner</label>
+    <select class="form-select" id="matchWinner"><option value="">-- Select after choosing players --</option></select></div>
+    <div id="matchErr" class="form-error"></div>
+    <div style="display:flex;gap:8px;margin-top:1rem">
+      <button class="btn btn-outline" style="flex:1" onclick="this.closest('.modal-overlay').remove()">Cancel</button>
+      <button class="btn btn-primary" style="flex:1" onclick="submitMatch(${tid})">Save Match</button>
+    </div>
+  </div>`;
+  overlay.onclick=()=>overlay.remove();
+  document.body.appendChild(overlay);
+
+  function updateWinner(){
+    const p1=document.getElementById('matchP1').value;
+    const p2=document.getElementById('matchP2').value;
+    const sel=document.getElementById('matchWinner');
+    const p1name=players.find(p=>p.id==p1)?.name||'Player 1';
+    const p2name=players.find(p=>p.id==p2)?.name||'Player 2';
+    sel.innerHTML=`<option value="${p1}">${p1name}</option><option value="${p2}">${p2name}</option>`;
+  }
+  document.getElementById('matchP1').onchange=updateWinner;
+  document.getElementById('matchP2').onchange=updateWinner;
+  updateWinner();
+}
+
+function submitMatch(tid){
+  const p1=parseInt(document.getElementById('matchP1').value);
+  const p2=parseInt(document.getElementById('matchP2').value);
+  const winner=parseInt(document.getElementById('matchWinner').value);
+  const round=document.getElementById('matchRound').value;
+  if(p1===p2){document.getElementById('matchErr').textContent='Players must be different';return;}
+  DB.matches.push({id:genId('matches'),tournament_id:tid,player1_id:p1,player2_id:p2,winner_id:winner,round});
+  document.querySelector('.modal-overlay')?.remove();
+  toast('Match result saved!','success');
+  renderTournaments();
+}
+
+function showNewTournamentModal(){
+  const overlay=document.createElement('div');
+  overlay.className='modal-overlay';
+  overlay.innerHTML=`<div class="modal" onclick="event.stopPropagation()">
+    <h3>Create Tournament</h3>
+    <div class="form-group"><label class="form-label">Tournament Name</label><input class="form-input" id="tnName" placeholder="e.g. Summer Open"/></div>
+    <div class="form-group"><label class="form-label">Category</label>
+    <select class="form-select" id="tnCat"><option>Beginner</option><option>D</option><option>C</option></select></div>
+    <div class="form-group"><label class="form-label">Date</label><input class="form-input" id="tnDate" type="date"/></div>
+    <div id="tnErr" class="form-error"></div>
+    <div style="display:flex;gap:8px;margin-top:1rem">
+      <button class="btn btn-outline" style="flex:1" onclick="this.closest('.modal-overlay').remove()">Cancel</button>
+      <button class="btn btn-primary" style="flex:1" onclick="createTournament()">Create</button>
+    </div>
+  </div>`;
+  overlay.onclick=()=>overlay.remove();
+  document.body.appendChild(overlay);
+  document.getElementById('tnDate').value=new Date().toISOString().split('T')[0];
+}
+
+function createTournament(){
+  const name=document.getElementById('tnName').value.trim();
+  const cat=document.getElementById('tnCat').value;
+  const date=document.getElementById('tnDate').value;
+  if(!name||!date){document.getElementById('tnErr').textContent='All fields required';return;}
+  DB.tournaments.push({id:genId('tournaments'),name,category:cat,date,status:'upcoming'});
+  document.querySelector('.modal-overlay')?.remove();
+  toast('Tournament created!','success');
+  renderTournaments();
+}
+
+function renderLeaderboard(){
+  const el=document.getElementById('page-leaderboard');
+  el.innerHTML=`
+  <div class="sec-hdr"><h2 class="sec-title">Global <span>Leaderboard</span></h2></div>
+  <div class="tabs" id="lbTabs">
+    <button class="tab active" data-cat="all">All</button>
+    <button class="tab" data-cat="Beginner">Beginner</button>
+    <button class="tab" data-cat="D">D</button>
+    <button class="tab" data-cat="C">C</button>
+  </div>
+  <div id="lbTable"></div>`;
+  document.querySelectorAll('#lbTabs .tab').forEach(tab=>{
+    tab.onclick=()=>{
+      document.querySelectorAll('#lbTabs .tab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      renderLbTable(tab.dataset.cat);
+    };
+  });
+  renderLbTable('all');
+}
+
+function renderLbTable(catFilter){
+  let players=DB.players.filter(p=>p.role!=='admin').sort((a,b)=>b.points-a.points);
+  if(catFilter!=='all')players=players.filter(p=>getCategory(p.points)===catFilter);
+  const el=document.getElementById('lbTable');
+  if(!players.length){el.innerHTML='<div class="empty"><div class="empty-icon">🏅</div><p>No players</p></div>';return;}
+  el.innerHTML=`<div class="card"><div class="table-wrap">
+  <table><thead><tr><th>Rank</th><th>Player</th><th>Category</th><th>Points</th><th>Matches</th><th>Wins</th></tr></thead>
+  <tbody>${players.map((p,i)=>{
+    const matches=DB.matches.filter(m=>m.player1_id===p.id||m.player2_id===p.id);
+    const wins=matches.filter(m=>m.winner_id===p.id).length;
+    const rankIcon=i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
+    const isMe=p.id===currentUser.id;
+    return`<tr style="${isMe?'background:rgba(0,229,160,.04);':''}">
+      <td><span class="rank-${i+1}" style="font-family:'Barlow Condensed',sans-serif;font-size:18px">${rankIcon||('#'+(i+1))}</span></td>
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <div class="avatar" style="width:28px;height:28px;font-size:10px">${initials(p.name)}</div>
+        <span style="font-weight:${isMe?'600':'400'}">${p.name}${isMe?' (you)':''}</span>
+      </div></td>
+      <td><span class="badge-cat ${getCatClass(getCategory(p.points))}">${getCategory(p.points)}</span></td>
+      <td style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;color:var(--acc)">${p.points.toLocaleString()}</td>
+      <td style="color:var(--txt2)">${matches.length}</td>
+      <td style="color:var(--txt2)">${wins}</td>
+    </tr>`;
+  }).join('')}</tbody></table></div></div>`;
+}
+
+function renderProfile(){
+  const p=currentUser.role==='admin'?currentUser:DB.players.find(pl=>pl.id===currentUser.id)||currentUser;
+  if(p.role==='admin'){document.getElementById('page-profile').innerHTML='<div class="empty"><div class="empty-icon">👤</div><p>Admin accounts do not have player profiles</p></div>';return;}
+  const cat=getCategory(p.points);
+  const history=DB.pointsHistory.filter(h=>h.player_id===p.id).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const myMatches=DB.matches.filter(m=>m.player1_id===p.id||m.player2_id===p.id);
+  const wins=myMatches.filter(m=>m.winner_id===p.id).length;
+  const rank=DB.players.filter(pl=>pl.role!=='admin').sort((a,b)=>b.points-a.points).findIndex(pl=>pl.id===p.id)+1;
+
+  document.getElementById('page-profile').innerHTML=`
+  <div class="sec-hdr"><h2 class="sec-title">My <span>Profile</span></h2></div>
+  <div class="grid-2" style="margin-bottom:1.5rem">
+    <div class="card-acc">
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem">
+        <div class="avatar" style="width:56px;height:56px;font-size:20px">${initials(p.name)}</div>
+        <div>
+          <h3 style="font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;line-height:1">${p.name}</h3>
+          <span class="badge-cat ${getCatClass(cat)}" style="margin-top:4px;display:inline-block">${cat}</span>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="grid-2" style="margin-top:.75rem">
+        <div><div class="stat-label">Total Points</div><div class="stat-val" style="color:var(--acc)">${p.points.toLocaleString()}</div></div>
+        <div><div class="stat-label">Global Rank</div><div class="stat-val">#${rank}</div></div>
+        <div><div class="stat-label">Matches</div><div class="stat-val">${myMatches.length}</div></div>
+        <div><div class="stat-label">Win Rate</div><div class="stat-val">${myMatches.length?Math.round((wins/myMatches.length)*100):0}%</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;margin-bottom:1rem">Update Profile</h3>
+      <div class="form-group"><label class="form-label">Display Name</label><input class="form-input" id="profName" value="${p.name}"/></div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="profEmail" value="${p.email}"/></div>
+      <div class="form-group"><label class="form-label">New Password</label><input class="form-input" id="profPass" type="password" placeholder="Leave blank to keep current"/></div>
+      <button class="btn btn-primary btn-sm" onclick="updateProfile()">Save Changes</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec-hdr"><h3 class="sec-title">Points <span>History</span></h3></div>
+    ${history.length?`<div class="table-wrap"><table>
+      <thead><tr><th>Date</th><th>Event</th><th>Points</th><th>Total After</th></tr></thead>
+      <tbody>${(()=>{let running=p.points;return history.map(h=>{const after=running;running-=h.points;return`<tr>
+        <td style="color:var(--txt2)">${h.date}</td>
+        <td>${h.reason}</td>
+        <td style="color:var(--acc);font-weight:700;font-family:'Barlow Condensed',sans-serif;font-size:18px">+${h.points}</td>
+        <td style="color:var(--txt2)">${after}</td>
+      </tr>`;}).join('');})()}</tbody>
+    </table></div>`:`<div class="empty"><div class="empty-icon">📊</div><p>No points history yet. Join a tournament to get started!</p></div>`}
+  </div>`;
+}
+
+function updateProfile(){
+  const name=document.getElementById('profName').value.trim();
+  const email=document.getElementById('profEmail').value.trim();
+  const pass=document.getElementById('profPass').value;
+  if(!name||!email){toast('Name and email required','error');return;}
+  const player=DB.players.find(p=>p.id===currentUser.id);
+  player.name=name;player.email=email;currentUser.name=name;currentUser.email=email;
+  if(pass){player.password=pass;currentUser.password=pass;}
+  toast('Profile updated!','success');
+  document.querySelector('.topbar-user .avatar').textContent=initials(name);
+  document.querySelector('.topbar-user span').textContent=name;
+}
+
+function renderAdmin(){
+  const el=document.getElementById('page-admin');
+  el.innerHTML=`
+  <div class="sec-hdr"><h2 class="sec-title">Admin <span>Panel</span></h2></div>
+  <div class="tabs" id="adminTabs">
+    <button class="tab active" data-section="players">Players</button>
+    <button class="tab" data-section="tournaments">Tournaments</button>
+    <button class="tab" data-section="matches">Matches</button>
+  </div>
+  <div id="adminContent"></div>`;
+  document.querySelectorAll('#adminTabs .tab').forEach(tab=>{
+    tab.onclick=()=>{
+      document.querySelectorAll('#adminTabs .tab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      renderAdminSection(tab.dataset.section);
+    };
+  });
+  renderAdminSection('players');
+}
+
+function renderAdminSection(section){
+  const el=document.getElementById('adminContent');
+  if(section==='players'){
+    const players=DB.players.filter(p=>p.role!=='admin').sort((a,b)=>b.points-a.points);
+    el.innerHTML=`<div class="card"><div class="table-wrap"><table>
+      <thead><tr><th>Player</th><th>Email</th><th>Category</th><th>Points</th><th>Actions</th></tr></thead>
+      <tbody>${players.map(p=>`<tr>
+        <td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="width:28px;height:28px;font-size:10px">${initials(p.name)}</div>${p.name}</div></td>
+        <td style="color:var(--txt2)">${p.email}</td>
+        <td><span class="badge-cat ${getCatClass(getCategory(p.points))}">${getCategory(p.points)}</span></td>
+        <td style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;color:var(--acc)">${p.points}</td>
+        <td><button class="btn btn-info btn-xs" onclick="showAwardPointsModal(${p.id})">Award Pts</button></td>
+      </tr>`).join('')}</tbody>
+    </table></div></div>`;
+  } else if(section==='tournaments'){
+    el.innerHTML=`<div style="margin-bottom:1rem"><button class="btn btn-primary btn-sm" onclick="showNewTournamentModal()">+ New Tournament</button></div>
+    <div class="card"><div class="table-wrap"><table>
+      <thead><tr><th>Name</th><th>Category</th><th>Date</th><th>Status</th><th>Players</th><th>Actions</th></tr></thead>
+      <tbody>${DB.tournaments.map(t=>`<tr>
+        <td style="font-weight:600">${t.name}</td>
+        <td><span class="badge-cat ${getCatClass(t.category)}">${t.category}</span></td>
+        <td style="color:var(--txt2)">${t.date}</td>
+        <td><span style="font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600;${t.status==='active'?'background:rgba(0,229,160,.12);color:var(--acc)':t.status==='completed'?'background:var(--card);color:var(--txt3)':'background:rgba(59,130,246,.12);color:#60a5fa'}">${t.status}</span></td>
+        <td style="color:var(--txt2)">${DB.registrations.filter(r=>r.tournament_id===t.id).length}</td>
+        <td style="display:flex;gap:4px;padding:8px 14px">
+          <button class="btn btn-outline btn-xs" onclick="showTournamentDetail(${t.id})">View</button>
+          ${t.status!=='completed'?`<button class="btn btn-warn btn-xs" onclick="showAddMatchModal(${t.id})">+Match</button>`:''}
+        </td>
+      </tr>`).join('')}</tbody>
+    </table></div></div>`;
+  } else if(section==='matches'){
+    el.innerHTML=`<div class="card"><div class="table-wrap"><table>
+      <thead><tr><th>Tournament</th><th>Round</th><th>Player 1</th><th>Player 2</th><th>Winner</th></tr></thead>
+      <tbody>${DB.matches.map(m=>{
+        const t=DB.tournaments.find(t=>t.id===m.tournament_id);
+        const roundCls=m.round==='final'?'round-f':m.round==='semi'?'round-sf':'round-qf';
+        return`<tr>
+          <td style="font-weight:500">${t?.name||'?'}</td>
+          <td><span class="pill-round ${roundCls}">${m.round}</span></td>
+          <td style="${m.winner_id===m.player1_id?'color:var(--acc);font-weight:600':''}">${getPlayerName(m.player1_id)}</td>
+          <td style="${m.winner_id===m.player2_id?'color:var(--acc);font-weight:600':''}">${getPlayerName(m.player2_id)}</td>
+          <td><div style="display:flex;align-items:center;gap:6px">
+            <div class="avatar" style="width:22px;height:22px;font-size:9px">${initials(getPlayerName(m.winner_id))}</div>
+            <span style="color:var(--acc);font-weight:600">${getPlayerName(m.winner_id)}</span>
+          </div></td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div></div>`;
+  }
+}
+
+function showAwardPointsModal(playerId){
+  const player=DB.players.find(p=>p.id===playerId);
+  const overlay=document.createElement('div');
+  overlay.className='modal-overlay';
+  overlay.innerHTML=`<div class="modal" onclick="event.stopPropagation()">
+    <h3>Award Points — ${player.name}</h3>
+    <div style="background:var(--c3);border-radius:8px;padding:10px 14px;margin-bottom:1rem;display:flex;justify-content:space-between">
+      <span style="color:var(--txt2)">Current points</span>
+      <span style="color:var(--acc);font-weight:700;font-family:'Barlow Condensed',sans-serif;font-size:20px">${player.points}</span>
+    </div>
+    <div class="form-group"><label class="form-label">Points to Award</label><input class="form-input" id="awardPts" type="number" placeholder="e.g. 300" min="0"/></div>
+    <div class="form-group"><label class="form-label">Reason</label><input class="form-input" id="awardReason" placeholder="e.g. Special achievement"/></div>
+    <div style="display:flex;gap:8px;margin-top:1rem">
+      <button class="btn btn-outline" style="flex:1" onclick="this.closest('.modal-overlay').remove()">Cancel</button>
+      <button class="btn btn-primary" style="flex:1" onclick="doAwardPoints(${playerId})">Award</button>
+    </div>
+  </div>`;
+  overlay.onclick=()=>overlay.remove();
+  document.body.appendChild(overlay);
+}
+
+function doAwardPoints(playerId){
+  const pts=parseInt(document.getElementById('awardPts').value);
+  const reason=document.getElementById('awardReason').value.trim();
+  if(!pts||pts<=0||!reason){toast('Enter valid points and reason','error');return;}
+  awardPoints(playerId,pts,reason,null);
+  document.querySelector('.modal-overlay')?.remove();
+  toast('Points awarded!','success');
+  renderAdmin();
+  document.querySelectorAll('#adminTabs .tab').forEach(t=>{if(t.classList.contains('active'))renderAdminSection(t.dataset.section)});
+}
+
+renderApp();
+</script>
+</body>
+</html>
